@@ -1,0 +1,195 @@
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+  <h1 class="h2"><i class="fas fa-money-bill-wave me-2"></i> Pagamentos</h1>
+  <div class="btn-toolbar mb-2 mb-md-0">
+    <a href="/pagamentos/novo" class="btn btn-sm btn-primary">
+      <i class="fas fa-plus-circle me-1"></i> Novo Pagamento
+    </a>
+  </div>
+</div>
+
+<div class="card shadow mb-4">
+  <div class="card-header py-3">
+    <h6 class="m-0 font-weight-bold text-primary">Filtros</h6>
+  </div>
+  <div class="card-body">
+    <form action="/pagamentos" method="GET" class="row g-3">
+      <div class="col-md-4">
+        <label for="pescador" class="form-label">Pescador</label>
+        <select class="form-select" id="pescador" name="pescador">
+          <option value="">Todos os pescadores</option>
+          {{#each pescadores}}
+            <option value="{{id}}" {{#if (igual ../filtros.pescador id)}}selected{{/if}}>{{nome}}</option>
+          {{/each}}
+        </select>
+      </div>
+      <div class="col-md-4">
+        <label for="forma_pagamento" class="form-label">Forma de Pagamento</label>
+        <select class="form-select" id="forma_pagamento" name="forma_pagamento">
+          <option value="" {{#if (igual filtros.forma_pagamento "")}}selected{{/if}}>Todas</option>
+          <option value="dinheiro" {{#if (igual filtros.forma_pagamento "dinheiro")}}selected{{/if}}>Dinheiro</option>
+          <option value="pix" {{#if (igual filtros.forma_pagamento "pix")}}selected{{/if}}>PIX</option>
+          <option value="cartao" {{#if (igual filtros.forma_pagamento "cartao")}}selected{{/if}}>Cartão</option>
+        </select>
+      </div>
+      <div class="col-md-4">
+        <label for="status" class="form-label">Status</label>
+        <select class="form-select" id="status" name="status">
+          <option value="" {{#if (igual filtros.status "")}}selected{{/if}}>Todos</option>
+          <option value="pendente" {{#if (igual filtros.status "pendente")}}selected{{/if}}>Pendente</option>
+          <option value="confirmado" {{#if (igual filtros.status "confirmado")}}selected{{/if}}>Confirmado</option>
+          <option value="cancelado" {{#if (igual filtros.status "cancelado")}}selected{{/if}}>Cancelado</option>
+        </select>
+      </div>
+      <div class="col-md-4">
+        <label for="data_inicio" class="form-label">Data Início</label>
+        <input type="date" class="form-control" id="data_inicio" name="data_inicio" value="{{filtros.data_inicio}}">
+      </div>
+      <div class="col-md-4">
+        <label for="data_fim" class="form-label">Data Fim</label>
+        <input type="date" class="form-control" id="data_fim" name="data_fim" value="{{filtros.data_fim}}">
+      </div>
+      <div class="col-md-4">
+        <label for="search" class="form-label">Buscar por Descrição</label>
+        <input type="text" class="form-control" id="search" name="search" value="{{filtros.search}}" placeholder="Digite para buscar...">
+      </div>
+      <div class="col-md-12 d-flex justify-content-end mt-3">
+        <button type="submit" class="btn btn-primary">
+          <i class="fas fa-search me-1"></i> Filtrar
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="card shadow">
+  <div class="card-body">
+    <div class="table-responsive">
+      <table class="table table-striped table-hover">
+        <thead>
+          <tr>
+            <th>Pescador</th>
+            <th>Valor</th>
+            <th>Data/Hora</th>
+            <th>Forma</th>
+            <th>Descrição</th>
+            <th>Atendente</th>
+            <th>Status</th>
+            <th>Ações</th>
+          </tr>
+        </thead>
+        <tbody>
+          {{#if pagamentos}}
+            {{#each pagamentos}}
+              <tr>
+                <td>{{Pescador.nome}}</td>
+                <td>{{formatarMoeda valor}}</td>
+                <td>{{formatarDataHora data_hora}}</td>
+                <td>{{{formatarFormaPagamento forma_pagamento}}}</td>
+                <td>{{descricao}}</td>
+                <td>{{Usuario.nome}}</td>
+                <td>{{{formatarStatusPagamento status}}}</td>
+                <td>
+                  <div class="btn-group btn-group-sm">
+                    <a href="/pagamentos/detalhes/{{id}}" class="btn btn-info" title="Detalhes">
+                      <i class="fas fa-eye"></i>
+                    </a>
+                    {{#if (igual status 'pendente')}}
+                      <button type="button" class="btn btn-success btn-confirmar" data-id="{{id}}" title="Confirmar">
+                        <i class="fas fa-check"></i>
+                      </button>
+                      <button type="button" class="btn btn-danger btn-cancelar" data-id="{{id}}" title="Cancelar">
+                        <i class="fas fa-times"></i>
+                      </button>
+                    {{/if}}
+                  </div>
+                </td>
+              </tr>
+            {{/each}}
+          {{else}}
+            <tr>
+              <td colspan="8" class="text-center">Nenhum pagamento encontrado</td>
+            </tr>
+          {{/if}}
+        </tbody>
+      </table>
+    </div>
+    
+    {{#if totalPages}}
+      <div class="d-flex justify-content-center mt-4">
+        {{{paginate currentPage totalPages}}}
+      </div>
+    {{/if}}
+  </div>
+</div>
+
+<!-- Modal para confirmar pagamento -->
+<div class="modal fade" id="modalConfirmar" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Confirmar Pagamento</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <p>Tem certeza que deseja confirmar este pagamento?</p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+        <form id="form-confirmar" action="" method="POST">
+          <button type="submit" class="btn btn-success">Confirmar</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal para cancelar pagamento -->
+<div class="modal fade" id="modalCancelar" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Cancelar Pagamento</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <p>Tem certeza que deseja cancelar este pagamento?</p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Voltar</button>
+        <form id="form-cancelar" action="" method="POST">
+          <button type="submit" class="btn btn-danger">Cancelar Pagamento</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    // Configurar modal de confirmação
+    const btnsConfirmar = document.querySelectorAll('.btn-confirmar');
+    const formConfirmar = document.getElementById('form-confirmar');
+    const modalConfirmar = new bootstrap.Modal(document.getElementById('modalConfirmar'));
+    
+    btnsConfirmar.forEach(btn => {
+      btn.addEventListener('click', function() {
+        const id = this.getAttribute('data-id');
+        formConfirmar.action = `/pagamentos/confirmar/${id}`;
+        modalConfirmar.show();
+      });
+    });
+    
+    // Configurar modal de cancelamento
+    const btnsCancelar = document.querySelectorAll('.btn-cancelar');
+    const formCancelar = document.getElementById('form-cancelar');
+    const modalCancelar = new bootstrap.Modal(document.getElementById('modalCancelar'));
+    
+    btnsCancelar.forEach(btn => {
+      btn.addEventListener('click', function() {
+        const id = this.getAttribute('data-id');
+        formCancelar.action = `/pagamentos/cancelar/${id}`;
+        modalCancelar.show();
+      });
+    });
+  });
+</script>

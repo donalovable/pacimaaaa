@@ -1,0 +1,252 @@
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+  <h1 class="h2"><i class="fas fa-receipt me-2"></i> Detalhes do Pagamento</h1>
+  <div class="btn-toolbar mb-2 mb-md-0">
+    <a href="/pagamentos" class="btn btn-sm btn-secondary">
+      <i class="fas fa-arrow-left me-1"></i> Voltar
+    </a>
+  </div>
+</div>
+
+<div class="row">
+  <div class="col-md-8 mx-auto">
+    <div class="card shadow mb-4">
+      <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+        <h6 class="m-0 font-weight-bold text-primary">Informações do Pagamento</h6>
+        <span class="badge {{#if (igual pagamento.status 'confirmado')}}bg-success{{else if (igual pagamento.status 'pendente')}}bg-warning{{else}}bg-danger{{/if}}">
+          {{#if (igual pagamento.status 'confirmado')}}Confirmado{{else if (igual pagamento.status 'pendente')}}Pendente{{else}}Cancelado{{/if}}
+        </span>
+      </div>
+      <div class="card-body">
+        <div class="row mb-3">
+          <div class="col-md-6">
+            <h5 class="text-muted mb-1">Pescador</h5>
+            <p class="h5">{{pagamento.Pescador.nome}}</p>
+          </div>
+          <div class="col-md-6">
+            <h5 class="text-muted mb-1">CPF</h5>
+            <p class="h5">{{pagamento.Pescador.cpf}}</p>
+          </div>
+        </div>
+        
+        <div class="row mb-3">
+          <div class="col-md-6">
+            <h5 class="text-muted mb-1">Valor</h5>
+            <p class="h5">{{formatarMoeda pagamento.valor}}</p>
+          </div>
+          <div class="col-md-6">
+            <h5 class="text-muted mb-1">Data/Hora</h5>
+            <p class="h5">{{formatarDataHora pagamento.data_hora}}</p>
+          </div>
+        </div>
+        
+        <div class="row mb-3">
+          <div class="col-md-6">
+            <h5 class="text-muted mb-1">Forma de Pagamento</h5>
+            <p class="h5">{{{formatarFormaPagamento pagamento.forma_pagamento}}}</p>
+          </div>
+          <div class="col-md-6">
+            <h5 class="text-muted mb-1">Atendente</h5>
+            <p class="h5">{{pagamento.Usuario.nome}}</p>
+          </div>
+        </div>
+        
+        <div class="mb-3">
+          <h5 class="text-muted mb-1">Descrição</h5>
+          <p class="h5">{{pagamento.descricao}}</p>
+        </div>
+        
+        {{#if pagamento.referencia_externa}}
+        <div class="mb-3">
+          <h5 class="text-muted mb-1">Referência Externa</h5>
+          <p class="h5">{{pagamento.referencia_externa}}</p>
+        </div>
+        {{/if}}
+      </div>
+    </div>
+    
+    {{#if (igual pagamento.status 'pendente')}}
+    <div class="card shadow mb-4">
+      <div class="card-header py-3">
+        <h6 class="m-0 font-weight-bold text-primary">Ações</h6>
+      </div>
+      <div class="card-body">
+        <div class="d-flex justify-content-between">
+          {{#if (igual pagamento.forma_pagamento 'dinheiro')}}
+            <button type="button" class="btn btn-success" data-bs-toggle="modal" data-bs-target="#modalConfirmar">
+              <i class="fas fa-check me-1"></i> Confirmar Pagamento
+            </button>
+            <button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#modalCancelar">
+              <i class="fas fa-times me-1"></i> Cancelar Pagamento
+            </button>
+          {{else}}
+            <button type="button" class="btn btn-info" id="btn-verificar-status">
+              <i class="fas fa-sync-alt me-1"></i> Verificar Status
+            </button>
+            <div>
+              <button type="button" class="btn btn-success" data-bs-toggle="modal" data-bs-target="#modalConfirmar">
+                <i class="fas fa-check me-1"></i> Confirmar Manualmente
+              </button>
+              <button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#modalCancelar">
+                <i class="fas fa-times me-1"></i> Cancelar
+              </button>
+            </div>
+          {{/if}}
+        </div>
+      </div>
+    </div>
+    {{/if}}
+    
+    {{#if (igual pagamento.forma_pagamento 'pix')}}
+    <div class="card shadow mb-4">
+      <div class="card-header py-3">
+        <h6 class="m-0 font-weight-bold text-primary">QR Code PIX</h6>
+      </div>
+      <div class="card-body text-center">
+        {{#if qrCodeData}}
+          <div class="mb-3">
+            <img src="{{qrCodeData.qrcode}}" alt="QR Code PIX" class="img-fluid" style="max-width: 250px;">
+          </div>
+          <div class="mb-3">
+            <p>Ou copie o código PIX abaixo:</p>
+            <div class="input-group mb-3">
+              <input type="text" id="pix-copia-cola" class="form-control" value="{{qrCodeData.copia_cola}}" readonly>
+              <button class="btn btn-outline-secondary" type="button" id="btn-copiar-pix">
+                <i class="fas fa-copy"></i> Copiar
+              </button>
+            </div>
+          </div>
+        {{else}}
+          <div class="alert alert-warning">
+            <i class="fas fa-exclamation-triangle me-1"></i> QR Code não disponível ou expirado.
+          </div>
+        {{/if}}
+      </div>
+    </div>
+    {{/if}}
+    
+    {{#if (igual pagamento.forma_pagamento 'cartao')}}
+    <div class="card shadow mb-4">
+      <div class="card-header py-3">
+        <h6 class="m-0 font-weight-bold text-primary">Link de Pagamento</h6>
+      </div>
+      <div class="card-body text-center">
+        {{#if linkPagamento}}
+          <a href="{{linkPagamento}}" target="_blank" class="btn btn-lg btn-primary mb-3">
+            <i class="fas fa-external-link-alt me-1"></i> Acessar Página de Pagamento
+          </a>
+        {{else}}
+          <div class="alert alert-warning">
+            <i class="fas fa-exclamation-triangle me-1"></i> Link de pagamento não disponível ou expirado.
+          </div>
+        {{/if}}
+      </div>
+    </div>
+    {{/if}}
+  </div>
+</div>
+
+<!-- Modal para confirmar pagamento -->
+<div class="modal fade" id="modalConfirmar" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Confirmar Pagamento</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <p>Tem certeza que deseja confirmar este pagamento?</p>
+        <div class="alert alert-info">
+          <p class="mb-1"><strong>Pescador:</strong> {{pagamento.Pescador.nome}}</p>
+          <p class="mb-1"><strong>Valor:</strong> {{formatarMoeda pagamento.valor}}</p>
+          <p class="mb-0"><strong>Descrição:</strong> {{pagamento.descricao}}</p>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+        <form action="/pagamentos/confirmar/{{pagamento.id}}" method="POST">
+          <button type="submit" class="btn btn-success">Confirmar</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal para cancelar pagamento -->
+<div class="modal fade" id="modalCancelar" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Cancelar Pagamento</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <p>Tem certeza que deseja cancelar este pagamento?</p>
+        <div class="alert alert-warning">
+          <p class="mb-1"><strong>Pescador:</strong> {{pagamento.Pescador.nome}}</p>
+          <p class="mb-1"><strong>Valor:</strong> {{formatarMoeda pagamento.valor}}</p>
+          <p class="mb-0"><strong>Descrição:</strong> {{pagamento.descricao}}</p>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Voltar</button>
+        <form action="/pagamentos/cancelar/{{pagamento.id}}" method="POST">
+          <button type="submit" class="btn btn-danger">Cancelar Pagamento</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    // Configurar botão de copiar código PIX
+    const btnCopiarPix = document.getElementById('btn-copiar-pix');
+    if (btnCopiarPix) {
+      btnCopiarPix.addEventListener('click', function() {
+        const pixCopiaCola = document.getElementById('pix-copia-cola');
+        pixCopiaCola.select();
+        document.execCommand('copy');
+        this.innerHTML = '<i class="fas fa-check"></i> Copiado!';
+        setTimeout(() => {
+          this.innerHTML = '<i class="fas fa-copy"></i> Copiar';
+        }, 2000);
+      });
+    }
+    
+    // Configurar botão de verificar status
+    const btnVerificarStatus = document.getElementById('btn-verificar-status');
+    if (btnVerificarStatus) {
+      btnVerificarStatus.addEventListener('click', function() {
+        this.disabled = true;
+        this.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i> Verificando...';
+        
+        // Fazer requisição para verificar status
+        fetch(`/pagamentos/verificar-status/{{pagamento.id}}`)
+          .then(response => response.json())
+          .then(data => {
+            if (data.success) {
+              if (data.status === 'confirmado') {
+                alert('Pagamento confirmado! A página será recarregada.');
+                window.location.reload();
+              } else if (data.status === 'cancelado') {
+                alert('Pagamento foi cancelado! A página será recarregada.');
+                window.location.reload();
+              } else {
+                alert('O pagamento ainda está pendente. Tente novamente mais tarde.');
+              }
+            } else {
+              alert('Erro ao verificar status: ' + data.message);
+            }
+          })
+          .catch(error => {
+            alert('Erro ao verificar status do pagamento.');
+            console.error(error);
+          })
+          .finally(() => {
+            this.disabled = false;
+            this.innerHTML = '<i class="fas fa-sync-alt me-1"></i> Verificar Status';
+          });
+      });
+    }
+  });
+</script>

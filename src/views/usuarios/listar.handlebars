@@ -1,0 +1,226 @@
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+  <h1 class="h2"><i class="fas fa-users me-2"></i> Usuários</h1>
+  <div class="btn-toolbar mb-2 mb-md-0">
+    <a href="/usuarios/cadastrar" class="btn btn-sm btn-primary">
+      <i class="fas fa-plus me-1"></i> Novo Usuário
+    </a>
+  </div>
+</div>
+
+{{> _messages}}
+
+<div class="card shadow mb-4">
+  <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+    <h6 class="m-0 font-weight-bold text-primary">Lista de Usuários</h6>
+    <div class="dropdown no-arrow">
+      <a class="dropdown-toggle" href="#" role="button" id="dropdownMenuLink" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+        <i class="fas fa-ellipsis-v fa-sm fa-fw text-gray-400"></i>
+      </a>
+      <div class="dropdown-menu dropdown-menu-right shadow animated--fade-in" aria-labelledby="dropdownMenuLink">
+        <div class="dropdown-header">Opções:</div>
+        <a class="dropdown-item" href="/usuarios"><i class="fas fa-sync-alt me-1"></i> Atualizar</a>
+      </div>
+    </div>
+  </div>
+  <div class="card-body">
+    <form action="/usuarios" method="GET" class="mb-4">
+      <div class="row g-3 align-items-center">
+        <div class="col-md-4">
+          <div class="input-group">
+            <input type="text" class="form-control" id="busca" name="busca" placeholder="Buscar por nome ou email" value="{{filtros.busca}}">
+            <button class="btn btn-primary" type="submit">
+              <i class="fas fa-search"></i>
+            </button>
+          </div>
+        </div>
+        <div class="col-md-3">
+          <select class="form-select" id="status" name="status">
+            <option value="" {{#if (eq filtros.status '')}}selected{{/if}}>Todos os status</option>
+            <option value="ativo" {{#if (eq filtros.status 'ativo')}}selected{{/if}}>Ativos</option>
+            <option value="inativo" {{#if (eq filtros.status 'inativo')}}selected{{/if}}>Inativos</option>
+          </select>
+        </div>
+        <div class="col-md-3">
+          <select class="form-select" id="admin" name="admin">
+            <option value="" {{#if (eq filtros.admin '')}}selected{{/if}}>Todos os tipos</option>
+            <option value="true" {{#if (eq filtros.admin 'true')}}selected{{/if}}>Administradores</option>
+            <option value="false" {{#if (eq filtros.admin 'false')}}selected{{/if}}>Atendentes</option>
+          </select>
+        </div>
+        <div class="col-md-2">
+          <a href="/usuarios" class="btn btn-secondary w-100">
+            <i class="fas fa-times me-1"></i> Limpar
+          </a>
+        </div>
+      </div>
+    </form>
+
+    <div class="table-responsive">
+      <table class="table table-bordered table-hover">
+        <thead>
+          <tr>
+            <th>Nome</th>
+            <th>Email</th>
+            <th>Tipo</th>
+            <th>Status</th>
+            <th>Ações</th>
+          </tr>
+        </thead>
+        <tbody>
+          {{#each usuarios}}
+            <tr>
+              <td>{{nome}}</td>
+              <td>{{email}}</td>
+              <td>
+                {{#if admin}}
+                  <span class="badge bg-primary">Administrador</span>
+                {{else}}
+                  <span class="badge bg-secondary">Atendente</span>
+                {{/if}}
+              </td>
+              <td>
+                {{#if (eq status "ativo")}}
+                  <span class="badge bg-success">Ativo</span>
+                {{else}}
+                  <span class="badge bg-danger">Inativo</span>
+                {{/if}}
+              </td>
+              <td>
+                <div class="btn-group" role="group">
+                  <a href="/usuarios/editar/{{_id}}" class="btn btn-sm btn-primary">
+                    <i class="fas fa-edit"></i>
+                  </a>
+                  <a href="/usuarios/resetar-senha/{{_id}}" class="btn btn-sm btn-warning">
+                    <i class="fas fa-key"></i>
+                  </a>
+                  <button type="button" class="btn btn-sm {{#if (eq status 'ativo')}}btn-danger{{else}}btn-success{{/if}}" 
+                          data-bs-toggle="modal" 
+                          data-bs-target="#modalAlterarStatus" 
+                          data-id="{{_id}}" 
+                          data-nome="{{nome}}" 
+                          data-status="{{status}}">
+                    <i class="fas {{#if (eq status 'ativo')}}fa-ban{{else}}fa-check{{/if}}"></i>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          {{else}}
+            <tr>
+              <td colspan="5" class="text-center">Nenhum usuário encontrado</td>
+            </tr>
+          {{/each}}
+        </tbody>
+      </table>
+    </div>
+
+    {{#if totalPaginas}}
+      <nav aria-label="Navegação de páginas">
+        <ul class="pagination justify-content-center">
+          {{#if (gt paginaAtual 1)}}
+            <li class="page-item">
+              <a class="page-link" href="/usuarios?pagina=1{{#if filtros.busca}}&busca={{filtros.busca}}{{/if}}{{#if filtros.status}}&status={{filtros.status}}{{/if}}{{#if filtros.admin}}&admin={{filtros.admin}}{{/if}}" aria-label="Primeira">
+                <span aria-hidden="true">&laquo;&laquo;</span>
+              </a>
+            </li>
+            <li class="page-item">
+              <a class="page-link" href="/usuarios?pagina={{subtract paginaAtual 1}}{{#if filtros.busca}}&busca={{filtros.busca}}{{/if}}{{#if filtros.status}}&status={{filtros.status}}{{/if}}{{#if filtros.admin}}&admin={{filtros.admin}}{{/if}}" aria-label="Anterior">
+                <span aria-hidden="true">&laquo;</span>
+              </a>
+            </li>
+          {{/if}}
+          
+          {{#each paginas}}
+            <li class="page-item {{#if (eq this ../paginaAtual)}}active{{/if}}">
+              <a class="page-link" href="/usuarios?pagina={{this}}{{#if ../filtros.busca}}&busca={{../filtros.busca}}{{/if}}{{#if ../filtros.status}}&status={{../filtros.status}}{{/if}}{{#if ../filtros.admin}}&admin={{../filtros.admin}}{{/if}}">{{this}}</a>
+            </li>
+          {{/each}}
+          
+          {{#if (lt paginaAtual totalPaginas)}}
+            <li class="page-item">
+              <a class="page-link" href="/usuarios?pagina={{add paginaAtual 1}}{{#if filtros.busca}}&busca={{filtros.busca}}{{/if}}{{#if filtros.status}}&status={{filtros.status}}{{/if}}{{#if filtros.admin}}&admin={{filtros.admin}}{{/if}}" aria-label="Próxima">
+                <span aria-hidden="true">&raquo;</span>
+              </a>
+            </li>
+            <li class="page-item">
+              <a class="page-link" href="/usuarios?pagina={{totalPaginas}}{{#if filtros.busca}}&busca={{filtros.busca}}{{/if}}{{#if filtros.status}}&status={{filtros.status}}{{/if}}{{#if filtros.admin}}&admin={{filtros.admin}}{{/if}}" aria-label="Última">
+                <span aria-hidden="true">&raquo;&raquo;</span>
+              </a>
+            </li>
+          {{/if}}
+        </ul>
+      </nav>
+    {{/if}}
+  </div>
+</div>
+
+<!-- Modal Alterar Status -->
+<div class="modal fade" id="modalAlterarStatus" tabindex="-1" aria-labelledby="modalAlterarStatusLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="modalAlterarStatusLabel">Alterar Status do Usuário</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+      </div>
+      <div class="modal-body">
+        <p>Você está prestes a alterar o status do usuário <strong id="nomeUsuario"></strong>.</p>
+        <p id="textoStatus"></p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+        <form id="formAlterarStatus" action="/usuarios/alterar-status" method="POST">
+          <input type="hidden" id="idUsuario" name="id">
+          <button type="submit" class="btn" id="btnConfirmarStatus">Confirmar</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    // Configuração do modal de alteração de status
+    const modalAlterarStatus = document.getElementById('modalAlterarStatus');
+    if (modalAlterarStatus) {
+      modalAlterarStatus.addEventListener('show.bs.modal', function (event) {
+        const button = event.relatedTarget;
+        const id = button.getAttribute('data-id');
+        const nome = button.getAttribute('data-nome');
+        const status = button.getAttribute('data-status');
+        
+        const nomeUsuario = document.getElementById('nomeUsuario');
+        const textoStatus = document.getElementById('textoStatus');
+        const idUsuario = document.getElementById('idUsuario');
+        const btnConfirmarStatus = document.getElementById('btnConfirmarStatus');
+        
+        nomeUsuario.textContent = nome;
+        idUsuario.value = id;
+        
+        if (status === 'ativo') {
+          textoStatus.textContent = 'Deseja realmente inativar este usuário? Ele não poderá mais acessar o sistema.';
+          btnConfirmarStatus.className = 'btn btn-danger';
+          btnConfirmarStatus.textContent = 'Inativar';
+        } else {
+          textoStatus.textContent = 'Deseja realmente ativar este usuário? Ele poderá acessar o sistema novamente.';
+          btnConfirmarStatus.className = 'btn btn-success';
+          btnConfirmarStatus.textContent = 'Ativar';
+        }
+      });
+    }
+    
+    // Submissão automática do formulário de filtro ao mudar os selects
+    const selectStatus = document.getElementById('status');
+    const selectAdmin = document.getElementById('admin');
+    
+    if (selectStatus) {
+      selectStatus.addEventListener('change', function() {
+        this.form.submit();
+      });
+    }
+    
+    if (selectAdmin) {
+      selectAdmin.addEventListener('change', function() {
+        this.form.submit();
+      });
+    }
+  });
+</script>

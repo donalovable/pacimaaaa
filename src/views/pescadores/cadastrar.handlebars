@@ -1,0 +1,131 @@
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+  <h1 class="h2"><i class="fas fa-user-plus me-2"></i> Cadastrar Pescador</h1>
+</div>
+
+<div class="row">
+  <div class="col-md-8 mx-auto">
+    <div class="card shadow">
+      <div class="card-body p-4">
+        <form action="/pescadores/cadastrar" method="POST">
+          <div class="row mb-3">
+            <div class="col-md-12">
+              <label for="nome" class="form-label">Nome Completo</label>
+              <div class="input-group">
+                <span class="input-group-text"><i class="fas fa-user"></i></span>
+                <input type="text" class="form-control" id="nome" name="nome" value="{{pescador.nome}}" required>
+              </div>
+            </div>
+          </div>
+          
+          <div class="row mb-3">
+            <div class="col-md-6">
+              <label for="cpf" class="form-label">CPF</label>
+              <div class="input-group">
+                <span class="input-group-text"><i class="fas fa-id-card"></i></span>
+                <input type="text" class="form-control" id="cpf" name="cpf" value="{{pescador.cpf}}" required>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <label for="telefone" class="form-label">Telefone</label>
+              <div class="input-group">
+                <span class="input-group-text"><i class="fas fa-phone"></i></span>
+                <input type="text" class="form-control" id="telefone" name="telefone" value="{{pescador.telefone}}" required>
+              </div>
+            </div>
+          </div>
+          
+          <div class="row mb-3">
+            <div class="col-md-12">
+              <label for="endereco" class="form-label">Endereço</label>
+              <div class="input-group">
+                <span class="input-group-text"><i class="fas fa-map-marker-alt"></i></span>
+                <input type="text" class="form-control" id="endereco" name="endereco" value="{{pescador.endereco}}" required>
+              </div>
+            </div>
+          </div>
+          
+          <div class="row mb-4">
+            <div class="col-md-6">
+              <label for="data_entrada" class="form-label">Data de Entrada</label>
+              <div class="input-group">
+                <span class="input-group-text"><i class="fas fa-calendar-alt"></i></span>
+                <input type="date" class="form-control" id="data_entrada" name="data_entrada" value="{{pescador.data_entrada}}" required>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <label for="situacao" class="form-label">Situação</label>
+              <div class="input-group">
+                <span class="input-group-text"><i class="fas fa-toggle-on"></i></span>
+                <select class="form-select" id="situacao" name="situacao" required>
+                  <option value="ativo" {{#if (igual pescador.situacao "ativo")}}selected{{/if}}>Ativo</option>
+                  <option value="inativo" {{#if (igual pescador.situacao "inativo")}}selected{{/if}}>Inativo</option>
+                </select>
+              </div>
+            </div>
+          </div>
+          
+          <div class="d-flex justify-content-between">
+            <a href="/pescadores" class="btn btn-secondary">
+              <i class="fas fa-arrow-left me-1"></i> Voltar
+            </a>
+            <button type="submit" class="btn btn-primary">
+              <i class="fas fa-save me-1"></i> Cadastrar
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    // Máscara para CPF
+    const cpfInput = document.getElementById('cpf');
+    cpfInput.addEventListener('input', function(e) {
+      let value = e.target.value.replace(/\D/g, '');
+      if (value.length > 11) value = value.slice(0, 11);
+      
+      if (value.length > 9) {
+        value = value.replace(/^(\d{3})(\d{3})(\d{3})(\d{2})$/, "$1.$2.$3-$4");
+      } else if (value.length > 6) {
+        value = value.replace(/^(\d{3})(\d{3})(\d{0,3})/, "$1.$2.$3");
+      } else if (value.length > 3) {
+        value = value.replace(/^(\d{3})(\d{0,3})/, "$1.$2");
+      }
+      
+      e.target.value = value;
+    });
+    
+    // Máscara para telefone
+    const telefoneInput = document.getElementById('telefone');
+    telefoneInput.addEventListener('input', function(e) {
+      let value = e.target.value.replace(/\D/g, '');
+      if (value.length > 11) value = value.slice(0, 11);
+      
+      if (value.length > 10) {
+        value = value.replace(/^(\d{2})(\d{5})(\d{4})$/, "($1) $2-$3");
+      } else if (value.length > 6) {
+        value = value.replace(/^(\d{2})(\d{4})(\d{0,4})/, "($1) $2-$3");
+      } else if (value.length > 2) {
+        value = value.replace(/^(\d{2})(\d{0,5})/, "($1) $2");
+      }
+      
+      e.target.value = value;
+    });
+    
+    // Definir data de entrada padrão como hoje se for um novo cadastro
+    const dataEntradaInput = document.getElementById('data_entrada');
+    if (!dataEntradaInput.value) {
+      const hoje = new Date();
+      const ano = hoje.getFullYear();
+      let mes = hoje.getMonth() + 1;
+      let dia = hoje.getDate();
+      
+      mes = mes < 10 ? '0' + mes : mes;
+      dia = dia < 10 ? '0' + dia : dia;
+      
+      dataEntradaInput.value = `${ano}-${mes}-${dia}`;
+    }
+  });
+</script>

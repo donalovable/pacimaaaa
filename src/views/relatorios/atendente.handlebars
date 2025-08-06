@@ -1,0 +1,332 @@
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+  <h1 class="h2"><i class="fas fa-user-tie me-2"></i> Relatório por Atendente</h1>
+  <div class="btn-toolbar mb-2 mb-md-0">
+    <a href="/relatorios" class="btn btn-sm btn-secondary me-2">
+      <i class="fas fa-arrow-left me-1"></i> Voltar
+    </a>
+    <button type="button" class="btn btn-sm btn-primary" onclick="window.print()">
+      <i class="fas fa-print me-1"></i> Imprimir
+    </button>
+  </div>
+</div>
+
+<div class="alert alert-info">
+  <i class="fas fa-calendar-alt me-1"></i> Período: <strong>{{formatarData filtros.data_inicio}}</strong> até <strong>{{formatarData filtros.data_fim}}</strong>
+</div>
+
+<div class="row">
+  <div class="col-md-8">
+    <div class="card shadow mb-4">
+      <div class="card-header py-3">
+        <h6 class="m-0 font-weight-bold text-primary">Resumo por Atendente</h6>
+      </div>
+      <div class="card-body">
+        <div class="table-responsive">
+          <table class="table table-bordered table-striped">
+            <thead>
+              <tr>
+                <th>Atendente</th>
+                <th>Quantidade</th>
+                <th>Valor Total</th>
+                <th>Percentual (Valor)</th>
+              </tr>
+            </thead>
+            <tbody>
+              {{#each resumo}}
+                <tr>
+                  <td>{{nome}}</td>
+                  <td>{{quantidade}}</td>
+                  <td>{{formatarMoeda valor}}</td>
+                  <td>
+                    <div class="progress">
+                      <div class="progress-bar bg-primary" 
+                           role="progressbar" 
+                           style="width: {{percentual}}%" 
+                           aria-valuenow="{{percentual}}" 
+                           aria-valuemin="0" 
+                           aria-valuemax="100">
+                        {{percentual}}%
+                      </div>
+                    </div>
+                  </td>
+                </tr>
+              {{/each}}
+            </tbody>
+            <tfoot>
+              <tr class="table-primary">
+                <th>Total</th>
+                <th>{{total.quantidade}}</th>
+                <th>{{formatarMoeda total.valor}}</th>
+                <th>100%</th>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      </div>
+    </div>
+    
+    <div class="card shadow mb-4">
+      <div class="card-header py-3">
+        <h6 class="m-0 font-weight-bold text-primary">Detalhamento por Forma de Pagamento</h6>
+      </div>
+      <div class="card-body">
+        <div class="table-responsive">
+          <table class="table table-bordered table-striped">
+            <thead>
+              <tr>
+                <th>Atendente</th>
+                <th>Dinheiro</th>
+                <th>PIX</th>
+                <th>Cartão</th>
+                <th>Total</th>
+              </tr>
+            </thead>
+            <tbody>
+              {{#each detalhamento}}
+                <tr>
+                  <td>{{nome}}</td>
+                  <td>{{formatarMoeda dinheiro}}</td>
+                  <td>{{formatarMoeda pix}}</td>
+                  <td>{{formatarMoeda cartao}}</td>
+                  <td><strong>{{formatarMoeda total}}</strong></td>
+                </tr>
+              {{/each}}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <div class="col-md-4">
+    <div class="card shadow mb-4">
+      <div class="card-header py-3">
+        <h6 class="m-0 font-weight-bold text-primary">Distribuição por Atendente</h6>
+      </div>
+      <div class="card-body">
+        <div class="chart-container" style="position: relative; height:300px;">
+          <canvas id="graficoPizza"></canvas>
+        </div>
+      </div>
+    </div>
+    
+    <div class="card shadow mb-4">
+      <div class="card-header py-3">
+        <h6 class="m-0 font-weight-bold text-primary">Quantidade por Atendente</h6>
+      </div>
+      <div class="card-body">
+        <div class="chart-container" style="position: relative; height:300px;">
+          <canvas id="graficoQuantidade"></canvas>
+        </div>
+      </div>
+    </div>
+    
+    <div class="card shadow mb-4">
+      <div class="card-header py-3">
+        <h6 class="m-0 font-weight-bold text-primary">Formas de Pagamento por Atendente</h6>
+      </div>
+      <div class="card-body">
+        <div class="chart-container" style="position: relative; height:350px;">
+          <canvas id="graficoFormasPagamento"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    // Dados para os gráficos
+    const atendentes = [];
+    const valores = [];
+    const quantidades = [];
+    const valoresDinheiro = [];
+    const valoresPix = [];
+    const valoresCartao = [];
+    
+    // Gerar cores aleatórias para os atendentes
+    function gerarCores(quantidade) {
+      const cores = [];
+      const coresBorda = [];
+      
+      for (let i = 0; i < quantidade; i++) {
+        const r = Math.floor(Math.random() * 200) + 20;
+        const g = Math.floor(Math.random() * 200) + 20;
+        const b = Math.floor(Math.random() * 200) + 20;
+        
+        cores.push(`rgba(${r}, ${g}, ${b}, 0.7)`);
+        coresBorda.push(`rgba(${r}, ${g}, ${b}, 1)`);
+      }
+      
+      return { cores, coresBorda };
+    }
+    
+    {{#each resumo}}
+      atendentes.push('{{nome}}');
+      valores.push({{valor}});
+      quantidades.push({{quantidade}});
+    {{/each}}
+    
+    {{#each detalhamento}}
+      valoresDinheiro.push({{dinheiro}});
+      valoresPix.push({{pix}});
+      valoresCartao.push({{cartao}});
+    {{/each}}
+    
+    const { cores, coresBorda } = gerarCores(atendentes.length);
+    
+    // Gráfico de pizza (distribuição por valor)
+    const ctxPizza = document.getElementById('graficoPizza').getContext('2d');
+    new Chart(ctxPizza, {
+      type: 'doughnut',
+      data: {
+        labels: atendentes,
+        datasets: [{
+          data: valores,
+          backgroundColor: cores,
+          borderColor: coresBorda,
+          borderWidth: 1
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: {
+            position: 'bottom'
+          },
+          tooltip: {
+            callbacks: {
+              label: function(context) {
+                const label = context.label || '';
+                const value = context.raw;
+                const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                const percentage = Math.round((value / total) * 100);
+                return `${label}: R$ ${value.toLocaleString('pt-BR', {minimumFractionDigits: 2})} (${percentage}%)`;
+              }
+            }
+          }
+        }
+      }
+    });
+    
+    // Gráfico de barras (quantidade por atendente)
+    const ctxQuantidade = document.getElementById('graficoQuantidade').getContext('2d');
+    new Chart(ctxQuantidade, {
+      type: 'bar',
+      data: {
+        labels: atendentes,
+        datasets: [{
+          label: 'Quantidade de Pagamentos',
+          data: quantidades,
+          backgroundColor: cores,
+          borderColor: coresBorda,
+          borderWidth: 1
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: {
+          y: {
+            beginAtZero: true,
+            ticks: {
+              precision: 0
+            }
+          }
+        },
+        plugins: {
+          legend: {
+            display: false
+          }
+        }
+      }
+    });
+    
+    // Gráfico de barras empilhadas (formas de pagamento por atendente)
+    const ctxFormasPagamento = document.getElementById('graficoFormasPagamento').getContext('2d');
+    new Chart(ctxFormasPagamento, {
+      type: 'bar',
+      data: {
+        labels: atendentes,
+        datasets: [
+          {
+            label: 'Dinheiro',
+            data: valoresDinheiro,
+            backgroundColor: 'rgba(40, 167, 69, 0.7)',
+            borderColor: 'rgba(40, 167, 69, 1)',
+            borderWidth: 1
+          },
+          {
+            label: 'PIX',
+            data: valoresPix,
+            backgroundColor: 'rgba(23, 162, 184, 0.7)',
+            borderColor: 'rgba(23, 162, 184, 1)',
+            borderWidth: 1
+          },
+          {
+            label: 'Cartão',
+            data: valoresCartao,
+            backgroundColor: 'rgba(0, 123, 255, 0.7)',
+            borderColor: 'rgba(0, 123, 255, 1)',
+            borderWidth: 1
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: {
+          x: {
+            stacked: true
+          },
+          y: {
+            stacked: true,
+            ticks: {
+              callback: function(value) {
+                return 'R$ ' + value.toLocaleString('pt-BR');
+              }
+            }
+          }
+        },
+        plugins: {
+          tooltip: {
+            callbacks: {
+              label: function(context) {
+                return context.dataset.label + ': R$ ' + context.raw.toLocaleString('pt-BR', {minimumFractionDigits: 2});
+              }
+            }
+          }
+        }
+      }
+    });
+  });
+</script>
+
+<style>
+  @media print {
+    .btn-toolbar, .sidebar, .navbar {
+      display: none !important;
+    }
+    
+    .card {
+      border: 1px solid #ddd !important;
+      break-inside: avoid;
+    }
+    
+    .card-header {
+      background-color: #f8f9fc !important;
+      color: #000 !important;
+    }
+    
+    body {
+      padding: 0 !important;
+      margin: 0 !important;
+    }
+    
+    .container-fluid {
+      width: 100% !important;
+      padding: 0 !important;
+    }
+  }
+</style>

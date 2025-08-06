@@ -1,0 +1,72 @@
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+  <h1 class="h2"><i class="fas fa-qrcode me-2"></i> Pagamento via PIX</h1>
+  <div class="btn-toolbar mb-2 mb-md-0">
+    <a href="/pagamentos" class="btn btn-sm btn-secondary">
+      <i class="fas fa-arrow-left me-1"></i> Voltar
+    </a>
+  </div>
+</div>
+
+<div class="row">
+  <div class="col-md-8 mx-auto">
+    <div class="card shadow mb-4">
+      <div class="card-header py-3">
+        <h6 class="m-0 font-weight-bold text-primary">QR Code PIX</h6>
+      </div>
+      <div class="card-body text-center">
+        <div class="alert alert-success mb-4">
+          <p class="mb-1"><strong>Pagamento registrado com sucesso!</strong></p>
+          <p class="mb-1"><strong>Valor:</strong> {{formatarMoeda pagamento.valor}}</p>
+          <p class="mb-1"><strong>Pescador:</strong> {{pescador.nome}}</p>
+          <p class="mb-0"><strong>Descrição:</strong> {{pagamento.descricao}}</p>
+        </div>
+        
+        <div class="mb-4">
+          <p>Escaneie o QR Code abaixo para realizar o pagamento:</p>
+          <div class="d-flex justify-content-center mb-3">
+            <img src="data:image/png;base64,{{qr_code_base64}}" alt="QR Code PIX" class="img-fluid" style="max-width: 250px;">
+          </div>
+        </div>
+        
+        <div class="mb-4">
+          <p>Ou copie o código PIX abaixo:</p>
+          <div class="input-group mb-3">
+            <input type="text" id="pix-copia-cola" class="form-control" value="{{qr_code}}" readonly>
+            <button class="btn btn-outline-secondary" type="button" id="btn-copiar-pix">
+              <i class="fas fa-copy"></i> Copiar
+            </button>
+          </div>
+        </div>
+        
+        <div class="alert alert-info">
+          <p class="mb-0">Um novo pagamento foi registrado no sistema. Você pode acompanhar o status na lista de pagamentos.</p>
+        </div>
+        
+        <div class="mt-4">
+          <a href="/pagamentos" class="btn btn-primary">
+            <i class="fas fa-list me-1"></i> Ver Pagamentos
+          </a>
+          <a href="/pagamentos/detalhes/{{pagamento.id}}" class="btn btn-info text-white">
+            <i class="fas fa-eye me-1"></i> Detalhes do Pagamento
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    // Configurar botão de copiar código PIX
+    const btnCopiarPix = document.getElementById('btn-copiar-pix');
+    btnCopiarPix.addEventListener('click', function() {
+      const pixCopiaCola = document.getElementById('pix-copia-cola');
+      pixCopiaCola.select();
+      document.execCommand('copy');
+      this.innerHTML = '<i class="fas fa-check"></i> Copiado!';
+      setTimeout(() => {
+        this.innerHTML = '<i class="fas fa-copy"></i> Copiar';
+      }, 2000);
+    });
+  });
+</script>

@@ -1,0 +1,277 @@
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+  <h1 class="h2"><i class="fas fa-money-bill-wave me-2"></i> Novo Pagamento</h1>
+</div>
+
+<div class="row">
+  <div class="col-md-8 mx-auto">
+    <div class="card shadow">
+      <div class="card-body p-4">
+        <form id="form-pagamento" action="/pagamentos/novo" method="POST">
+          <div class="row mb-3">
+            <div class="col-md-12">
+              <label for="pescador_id" class="form-label">Pescador</label>
+              <div class="input-group">
+                <span class="input-group-text"><i class="fas fa-user"></i></span>
+                <select class="form-select" id="pescador_id" name="pescador_id" required>
+                  <option value="">Selecione um pescador</option>
+                  {{#each pescadores}}
+                    <option value="{{id}}" {{#if (igual ../pescadorSelecionado id)}}selected{{/if}}>{{nome}} - CPF: {{cpf}}</option>
+                  {{/each}}
+                </select>
+              </div>
+            </div>
+          </div>
+          
+          <div class="row mb-3">
+            <div class="col-md-6">
+              <label for="valor" class="form-label">Valor (R$)</label>
+              <div class="input-group">
+                <span class="input-group-text"><i class="fas fa-dollar-sign"></i></span>
+                <input type="text" class="form-control" id="valor" name="valor" placeholder="0,00" required>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <label for="forma_pagamento" class="form-label">Forma de Pagamento</label>
+              <div class="input-group">
+                <span class="input-group-text"><i class="fas fa-credit-card"></i></span>
+                <select class="form-select" id="forma_pagamento" name="forma_pagamento" required>
+                  <option value="">Selecione</option>
+                  <option value="dinheiro">Dinheiro</option>
+                  <option value="pix">PIX</option>
+                  <option value="cartao">Cartão</option>
+                </select>
+              </div>
+            </div>
+          </div>
+          
+          <div class="row mb-4">
+            <div class="col-md-12">
+              <label for="descricao" class="form-label">Descrição</label>
+              <div class="input-group">
+                <span class="input-group-text"><i class="fas fa-align-left"></i></span>
+                <input type="text" class="form-control" id="descricao" name="descricao" placeholder="Ex: Mensalidade de Julho/2023" required>
+              </div>
+            </div>
+          </div>
+          
+          <!-- Campos ocultos para processamento de pagamento -->
+          <input type="hidden" id="action_type" name="action_type" value="">
+          
+          <div class="d-flex justify-content-between">
+            <a href="/pagamentos" class="btn btn-secondary">
+              <i class="fas fa-arrow-left me-1"></i> Voltar
+            </a>
+            <div class="btn-group">
+              <button type="button" id="btn-dinheiro" class="btn btn-success" disabled>
+                <i class="fas fa-money-bill-alt me-1"></i> Pagar em Dinheiro
+              </button>
+              <button type="button" id="btn-pix" class="btn btn-info text-white" disabled>
+                <i class="fas fa-qrcode me-1"></i> Gerar PIX
+              </button>
+              <button type="button" id="btn-cartao" class="btn btn-primary" disabled>
+                <i class="fas fa-credit-card me-1"></i> Pagar com Cartão
+              </button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal para exibir QR Code do PIX -->
+<div class="modal fade" id="pixModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Pagamento via PIX</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body text-center">
+        <div class="mb-3">
+          <p>Escaneie o QR Code abaixo para realizar o pagamento:</p>
+          <div id="qrcode-container" class="d-flex justify-content-center mb-3">
+            <img id="qrcode-img" src="" alt="QR Code PIX" class="img-fluid" style="max-width: 250px;">
+          </div>
+          <div class="alert alert-info">
+            <p class="mb-1"><strong>Valor:</strong> <span id="pix-valor"></span></p>
+            <p class="mb-1"><strong>Pescador:</strong> <span id="pix-pescador"></span></p>
+            <p class="mb-0"><strong>Descrição:</strong> <span id="pix-descricao"></span></p>
+          </div>
+        </div>
+        <div class="mb-3">
+          <p>Ou copie o código PIX abaixo:</p>
+          <div class="input-group mb-3">
+            <input type="text" id="pix-copia-cola" class="form-control" readonly>
+            <button class="btn btn-outline-secondary" type="button" id="btn-copiar-pix">
+              <i class="fas fa-copy"></i> Copiar
+            </button>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Fechar</button>
+        <a href="/pagamentos" class="btn btn-primary">Ver Pagamentos</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal para exibir link de pagamento com cartão -->
+<div class="modal fade" id="cartaoModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Pagamento com Cartão</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body text-center">
+        <div class="alert alert-info mb-4">
+          <p class="mb-1"><strong>Valor:</strong> <span id="cartao-valor"></span></p>
+          <p class="mb-1"><strong>Pescador:</strong> <span id="cartao-pescador"></span></p>
+          <p class="mb-0"><strong>Descrição:</strong> <span id="cartao-descricao"></span></p>
+        </div>
+        <p>Clique no botão abaixo para acessar a página de pagamento:</p>
+        <a id="link-pagamento" href="#" target="_blank" class="btn btn-lg btn-primary mb-3">
+          <i class="fas fa-external-link-alt me-1"></i> Acessar Página de Pagamento
+        </a>
+        <p class="text-muted">Um novo pagamento foi registrado no sistema. Você pode acompanhar o status na lista de pagamentos.</p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Fechar</button>
+        <a href="/pagamentos" class="btn btn-primary">Ver Pagamentos</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    const form = document.getElementById('form-pagamento');
+    const actionTypeInput = document.getElementById('action_type');
+    const btnDinheiro = document.getElementById('btn-dinheiro');
+    const btnPix = document.getElementById('btn-pix');
+    const btnCartao = document.getElementById('btn-cartao');
+    const formaPagamentoSelect = document.getElementById('forma_pagamento');
+    const valorInput = document.getElementById('valor');
+    const pescadorSelect = document.getElementById('pescador_id');
+    const descricaoInput = document.getElementById('descricao');
+    
+    // Máscara para o campo de valor
+    valorInput.addEventListener('input', function(e) {
+      let value = e.target.value.replace(/\D/g, '');
+      value = (parseInt(value) / 100).toFixed(2);
+      e.target.value = value.replace('.', ',');
+    });
+    
+    // Habilitar/desabilitar botões de acordo com a forma de pagamento selecionada
+    formaPagamentoSelect.addEventListener('change', function() {
+      const formaPagamento = this.value;
+      
+      btnDinheiro.disabled = true;
+      btnPix.disabled = true;
+      btnCartao.disabled = true;
+      
+      if (formaPagamento === 'dinheiro') {
+        btnDinheiro.disabled = false;
+      } else if (formaPagamento === 'pix') {
+        btnPix.disabled = false;
+      } else if (formaPagamento === 'cartao') {
+        btnCartao.disabled = false;
+      }
+    });
+    
+    // Validar formulário antes de enviar
+    function validarFormulario() {
+      if (!pescadorSelect.value) {
+        alert('Selecione um pescador!');
+        return false;
+      }
+      
+      if (!valorInput.value || valorInput.value === '0,00') {
+        alert('Informe um valor válido!');
+        return false;
+      }
+      
+      if (!formaPagamentoSelect.value) {
+        alert('Selecione uma forma de pagamento!');
+        return false;
+      }
+      
+      if (!descricaoInput.value) {
+        alert('Informe uma descrição!');
+        return false;
+      }
+      
+      return true;
+    }
+    
+    // Configurar botões de pagamento
+    btnDinheiro.addEventListener('click', function() {
+      if (validarFormulario()) {
+        actionTypeInput.value = 'dinheiro';
+        form.action = '/pagamentos/novo/dinheiro';
+        form.submit();
+      }
+    });
+    
+    btnPix.addEventListener('click', function() {
+      if (validarFormulario()) {
+        actionTypeInput.value = 'pix';
+        form.action = '/pagamentos/novo/pix';
+        
+        // Preparar dados para o modal
+        const pescadorNome = pescadorSelect.options[pescadorSelect.selectedIndex].text;
+        document.getElementById('pix-valor').textContent = valorInput.value;
+        document.getElementById('pix-pescador').textContent = pescadorNome;
+        document.getElementById('pix-descricao').textContent = descricaoInput.value;
+        
+        // Enviar formulário
+        form.submit();
+      }
+    });
+    
+    btnCartao.addEventListener('click', function() {
+      if (validarFormulario()) {
+        actionTypeInput.value = 'cartao';
+        form.action = '/pagamentos/novo/cartao';
+        
+        // Preparar dados para o modal
+        const pescadorNome = pescadorSelect.options[pescadorSelect.selectedIndex].text;
+        document.getElementById('cartao-valor').textContent = valorInput.value;
+        document.getElementById('cartao-pescador').textContent = pescadorNome;
+        document.getElementById('cartao-descricao').textContent = descricaoInput.value;
+        
+        // Enviar formulário
+        form.submit();
+      }
+    });
+    
+    // Configurar botão de copiar código PIX
+    const btnCopiarPix = document.getElementById('btn-copiar-pix');
+    btnCopiarPix.addEventListener('click', function() {
+      const pixCopiaCola = document.getElementById('pix-copia-cola');
+      pixCopiaCola.select();
+      document.execCommand('copy');
+      this.innerHTML = '<i class="fas fa-check"></i> Copiado!';
+      setTimeout(() => {
+        this.innerHTML = '<i class="fas fa-copy"></i> Copiar';
+      }, 2000);
+    });
+    
+    // Verificar se há dados de PIX para exibir (após redirecionamento)
+    if (window.pixData) {
+      const pixModal = new bootstrap.Modal(document.getElementById('pixModal'));
+      document.getElementById('qrcode-img').src = window.pixData.qrcode;
+      document.getElementById('pix-copia-cola').value = window.pixData.copia_cola;
+      pixModal.show();
+    }
+    
+    // Verificar se há dados de cartão para exibir (após redirecionamento)
+    if (window.cartaoData) {
+      const cartaoModal = new bootstrap.Modal(document.getElementById('cartaoModal'));
+      document.getElementById('link-pagamento').href = window.cartaoData.link;
+      cartaoModal.show();
+    }
+  });
+</script>

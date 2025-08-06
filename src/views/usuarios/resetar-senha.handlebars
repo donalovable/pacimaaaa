@@ -1,0 +1,74 @@
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+  <h1 class="h2"><i class="fas fa-key me-2"></i> Resetar Senha</h1>
+  <div class="btn-toolbar mb-2 mb-md-0">
+    <a href="/usuarios" class="btn btn-sm btn-secondary">
+      <i class="fas fa-arrow-left me-1"></i> Voltar
+    </a>
+  </div>
+</div>
+
+{{> _messages}}
+
+<div class="card shadow mb-4">
+  <div class="card-header py-3">
+    <h6 class="m-0 font-weight-bold text-primary">Resetar Senha do Usuário</h6>
+  </div>
+  <div class="card-body">
+    <div class="alert alert-warning">
+      <i class="fas fa-exclamation-triangle me-1"></i> Você está prestes a resetar a senha do usuário <strong>{{usuario.nome}}</strong>.
+    </div>
+    
+    <form action="/usuarios/resetar-senha" method="POST" id="formResetarSenha">
+      <input type="hidden" name="id" value="{{usuario._id}}">
+      
+      <div class="row mb-3">
+        <div class="col-md-6">
+          <label for="novaSenha" class="form-label">Nova Senha <span class="text-danger">*</span></label>
+          <input type="password" class="form-control" id="novaSenha" name="novaSenha" required minlength="6">
+          <div class="form-text">A senha deve ter no mínimo 6 caracteres.</div>
+        </div>
+        <div class="col-md-6">
+          <label for="confirmarSenha" class="form-label">Confirmar Nova Senha <span class="text-danger">*</span></label>
+          <input type="password" class="form-control" id="confirmarSenha" name="confirmarSenha" required minlength="6">
+        </div>
+      </div>
+      
+      <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+        <a href="/usuarios" class="btn btn-secondary me-md-2">
+          <i class="fas fa-times me-1"></i> Cancelar
+        </a>
+        <button type="submit" class="btn btn-warning">
+          <i class="fas fa-key me-1"></i> Resetar Senha
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    const formResetarSenha = document.getElementById('formResetarSenha');
+    const novaSenha = document.getElementById('novaSenha');
+    const confirmarSenha = document.getElementById('confirmarSenha');
+    
+    formResetarSenha.addEventListener('submit', function(event) {
+      // Validar se as senhas coincidem
+      if (novaSenha.value !== confirmarSenha.value) {
+        event.preventDefault();
+        alert('As senhas não coincidem. Por favor, verifique.');
+        confirmarSenha.focus();
+        return false;
+      }
+      
+      // Validar tamanho mínimo da senha
+      if (novaSenha.value.length < 6) {
+        event.preventDefault();
+        alert('A senha deve ter no mínimo 6 caracteres.');
+        novaSenha.focus();
+        return false;
+      }
+      
+      return true;
+    });
+  });
+</script>

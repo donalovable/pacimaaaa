@@ -1,0 +1,177 @@
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+  <h1 class="h2"><i class="fas fa-chart-bar me-2"></i> Relatórios</h1>
+</div>
+
+<div class="row">
+  <div class="col-md-6 mb-4">
+    <div class="card shadow h-100">
+      <div class="card-header py-3">
+        <h6 class="m-0 font-weight-bold text-primary">Relatório Mensal</h6>
+      </div>
+      <div class="card-body">
+        <p>Visualize os pagamentos agrupados por mês, com totais e quantidades.</p>
+        <form action="/relatorios/mensal" method="GET" class="mb-3">
+          <div class="row g-3 align-items-end">
+            <div class="col-md-6">
+              <label for="ano" class="form-label">Ano</label>
+              <select class="form-select" id="ano" name="ano">
+                {{#each anos}}
+                  <option value="{{this}}">{{this}}</option>
+                {{/each}}
+              </select>
+            </div>
+            <div class="col-md-6">
+              <button type="submit" class="btn btn-primary w-100">
+                <i class="fas fa-calendar-alt me-1"></i> Gerar Relatório
+              </button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+  
+  <div class="col-md-6 mb-4">
+    <div class="card shadow h-100">
+      <div class="card-header py-3">
+        <h6 class="m-0 font-weight-bold text-primary">Relatório por Forma de Pagamento</h6>
+      </div>
+      <div class="card-body">
+        <p>Visualize os pagamentos agrupados por forma de pagamento (Dinheiro, PIX, Cartão).</p>
+        <form action="/relatorios/forma-pagamento" method="GET" class="mb-3">
+          <div class="row g-3 align-items-end">
+            <div class="col-md-6">
+              <label for="data_inicio" class="form-label">Data Início</label>
+              <input type="date" class="form-control" id="data_inicio" name="data_inicio">
+            </div>
+            <div class="col-md-6">
+              <label for="data_fim" class="form-label">Data Fim</label>
+              <input type="date" class="form-control" id="data_fim" name="data_fim">
+            </div>
+            <div class="col-md-12">
+              <button type="submit" class="btn btn-primary w-100">
+                <i class="fas fa-credit-card me-1"></i> Gerar Relatório
+              </button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+  
+  <div class="col-md-6 mb-4">
+    <div class="card shadow h-100">
+      <div class="card-header py-3">
+        <h6 class="m-0 font-weight-bold text-primary">Relatório por Atendente</h6>
+      </div>
+      <div class="card-body">
+        <p>Visualize os pagamentos agrupados por atendente que registrou o pagamento.</p>
+        <form action="/relatorios/atendente" method="GET" class="mb-3">
+          <div class="row g-3 align-items-end">
+            <div class="col-md-6">
+              <label for="data_inicio_atendente" class="form-label">Data Início</label>
+              <input type="date" class="form-control" id="data_inicio_atendente" name="data_inicio">
+            </div>
+            <div class="col-md-6">
+              <label for="data_fim_atendente" class="form-label">Data Fim</label>
+              <input type="date" class="form-control" id="data_fim_atendente" name="data_fim">
+            </div>
+            <div class="col-md-12">
+              <button type="submit" class="btn btn-primary w-100">
+                <i class="fas fa-user-tie me-1"></i> Gerar Relatório
+              </button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+  
+  <div class="col-md-6 mb-4">
+    <div class="card shadow h-100">
+      <div class="card-header py-3">
+        <h6 class="m-0 font-weight-bold text-primary">Relatório por Motivo</h6>
+      </div>
+      <div class="card-body">
+        <p>Visualize os pagamentos agrupados por motivo/descrição.</p>
+        <form action="/relatorios/motivo" method="GET" class="mb-3">
+          <div class="row g-3 align-items-end">
+            <div class="col-md-6">
+              <label for="data_inicio_motivo" class="form-label">Data Início</label>
+              <input type="date" class="form-control" id="data_inicio_motivo" name="data_inicio">
+            </div>
+            <div class="col-md-6">
+              <label for="data_fim_motivo" class="form-label">Data Fim</label>
+              <input type="date" class="form-control" id="data_fim_motivo" name="data_fim">
+            </div>
+            <div class="col-md-12">
+              <button type="submit" class="btn btn-primary w-100">
+                <i class="fas fa-tags me-1"></i> Gerar Relatório
+              </button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+  
+  <div class="col-md-12 mb-4">
+    <div class="card shadow">
+      <div class="card-header py-3">
+        <h6 class="m-0 font-weight-bold text-primary">Exportar Dados</h6>
+      </div>
+      <div class="card-body">
+        <p>Exporte os dados de pagamentos para um arquivo CSV que pode ser aberto no Excel ou outros programas.</p>
+        <form action="/relatorios/exportar" method="GET" class="mb-3">
+          <div class="row g-3 align-items-end">
+            <div class="col-md-5">
+              <label for="data_inicio_exportar" class="form-label">Data Início</label>
+              <input type="date" class="form-control" id="data_inicio_exportar" name="data_inicio">
+            </div>
+            <div class="col-md-5">
+              <label for="data_fim_exportar" class="form-label">Data Fim</label>
+              <input type="date" class="form-control" id="data_fim_exportar" name="data_fim">
+            </div>
+            <div class="col-md-2">
+              <button type="submit" class="btn btn-success w-100">
+                <i class="fas fa-file-csv me-1"></i> Exportar
+              </button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    // Definir datas padrão (mês atual)
+    const hoje = new Date();
+    const primeiroDiaMes = new Date(hoje.getFullYear(), hoje.getMonth(), 1);
+    const ultimoDiaMes = new Date(hoje.getFullYear(), hoje.getMonth() + 1, 0);
+    
+    const formatarData = (data) => {
+      const ano = data.getFullYear();
+      let mes = data.getMonth() + 1;
+      let dia = data.getDate();
+      
+      mes = mes < 10 ? '0' + mes : mes;
+      dia = dia < 10 ? '0' + dia : dia;
+      
+      return `${ano}-${mes}-${dia}`;
+    };
+    
+    // Definir valores padrão para os campos de data
+    const camposDataInicio = document.querySelectorAll('input[name="data_inicio"]');
+    const camposDataFim = document.querySelectorAll('input[name="data_fim"]');
+    
+    camposDataInicio.forEach(campo => {
+      campo.value = formatarData(primeiroDiaMes);
+    });
+    
+    camposDataFim.forEach(campo => {
+      campo.value = formatarData(ultimoDiaMes);
+    });
+  });
+</script>

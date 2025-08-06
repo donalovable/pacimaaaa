@@ -1,0 +1,78 @@
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+  <h1 class="h2"><i class="fas fa-user-edit me-2"></i> Editar Usuário</h1>
+  <div class="btn-toolbar mb-2 mb-md-0">
+    <a href="/usuarios" class="btn btn-sm btn-secondary">
+      <i class="fas fa-arrow-left me-1"></i> Voltar
+    </a>
+  </div>
+</div>
+
+{{> _messages}}
+
+<div class="card shadow mb-4">
+  <div class="card-header py-3">
+    <h6 class="m-0 font-weight-bold text-primary">Informações do Usuário</h6>
+  </div>
+  <div class="card-body">
+    <form action="/usuarios/editar" method="POST" id="formEditarUsuario">
+      <input type="hidden" name="id" value="{{usuario._id}}">
+      
+      <div class="row mb-3">
+        <div class="col-md-6">
+          <label for="nome" class="form-label">Nome Completo <span class="text-danger">*</span></label>
+          <input type="text" class="form-control" id="nome" name="nome" value="{{usuario.nome}}" required>
+        </div>
+        <div class="col-md-6">
+          <label for="email" class="form-label">Email <span class="text-danger">*</span></label>
+          <input type="email" class="form-control" id="email" name="email" value="{{usuario.email}}" required>
+        </div>
+      </div>
+      
+      <div class="row mb-3">
+        <div class="col-md-6">
+          <label class="form-label">Tipo de Usuário <span class="text-danger">*</span></label>
+          <div class="form-check">
+            <input class="form-check-input" type="radio" name="admin" id="tipoAtendente" value="false" {{#unless usuario.admin}}checked{{/unless}}>
+            <label class="form-check-label" for="tipoAtendente">
+              <i class="fas fa-user me-1"></i> Atendente
+            </label>
+          </div>
+          <div class="form-check">
+            <input class="form-check-input" type="radio" name="admin" id="tipoAdmin" value="true" {{#if usuario.admin}}checked{{/if}}>
+            <label class="form-check-label" for="tipoAdmin">
+              <i class="fas fa-user-shield me-1"></i> Administrador
+            </label>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Status <span class="text-danger">*</span></label>
+          <div class="form-check">
+            <input class="form-check-input" type="radio" name="status" id="statusAtivo" value="ativo" {{#if (eq usuario.status "ativo")}}checked{{/if}}>
+            <label class="form-check-label" for="statusAtivo">
+              <i class="fas fa-check-circle me-1 text-success"></i> Ativo
+            </label>
+          </div>
+          <div class="form-check">
+            <input class="form-check-input" type="radio" name="status" id="statusInativo" value="inativo" {{#if (eq usuario.status "inativo")}}checked{{/if}}>
+            <label class="form-check-label" for="statusInativo">
+              <i class="fas fa-times-circle me-1 text-danger"></i> Inativo
+            </label>
+          </div>
+        </div>
+      </div>
+      
+      <div class="alert alert-info">
+        <i class="fas fa-info-circle me-1"></i> Para alterar a senha deste usuário, use a opção "Resetar Senha" na lista de usuários.
+      </div>
+      
+      <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+        <a href="/usuarios" class="btn btn-secondary me-md-2">
+          <i class="fas fa-times me-1"></i> Cancelar
+        </a>
+        <button type="submit" class="btn btn-primary">
+          <i class="fas fa-save me-1"></i> Salvar Alterações
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

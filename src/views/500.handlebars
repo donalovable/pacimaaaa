@@ -1,0 +1,185 @@
+<div class="d-flex align-items-center justify-content-center vh-100">
+  <div class="text-center">
+    <div class="error mx-auto" data-text="500">500</div>
+    <p class="lead text-gray-800 mb-5">Erro Interno do Servidor</p>
+    <p class="text-gray-500 mb-0">Parece que encontramos um problema...</p>
+    <div class="alert alert-danger mt-4">
+      {{#if error}}
+        <p>{{error}}</p>
+      {{else}}
+        <p>Ocorreu um erro inesperado no servidor. Por favor, tente novamente mais tarde.</p>
+      {{/if}}
+    </div>
+    <a href="/dashboard" class="btn btn-primary">
+      <i class="fas fa-arrow-left me-2"></i> Voltar ao Dashboard
+    </a>
+  </div>
+</div>
+
+<style>
+  .error {
+    color: #5a5c69;
+    font-size: 7rem;
+    position: relative;
+    line-height: 1;
+    width: 12.5rem;
+  }
+  
+  .error:before {
+    content: attr(data-text);
+    position: absolute;
+    left: -2px;
+    text-shadow: 1px 0 #e74a3b;
+    top: 0;
+    color: #5a5c69;
+    background: #f8f9fc;
+    overflow: hidden;
+    clip: rect(0, 900px, 0, 0);
+    animation: noise-anim-2 3s infinite linear alternate-reverse;
+  }
+  
+  .error:after {
+    content: attr(data-text);
+    position: absolute;
+    left: 2px;
+    text-shadow: -1px 0 #e74a3b;
+    top: 0;
+    color: #5a5c69;
+    background: #f8f9fc;
+    overflow: hidden;
+    clip: rect(0, 900px, 0, 0);
+    animation: noise-anim 2s infinite linear alternate-reverse;
+  }
+  
+  @keyframes noise-anim {
+    0% {
+      clip: rect(31px, 9999px, 44px, 0);
+    }
+    5% {
+      clip: rect(70px, 9999px, 71px, 0);
+    }
+    10% {
+      clip: rect(23px, 9999px, 22px, 0);
+    }
+    15% {
+      clip: rect(74px, 9999px, 31px, 0);
+    }
+    20% {
+      clip: rect(82px, 9999px, 98px, 0);
+    }
+    25% {
+      clip: rect(33px, 9999px, 32px, 0);
+    }
+    30% {
+      clip: rect(10px, 9999px, 65px, 0);
+    }
+    35% {
+      clip: rect(16px, 9999px, 79px, 0);
+    }
+    40% {
+      clip: rect(1px, 9999px, 44px, 0);
+    }
+    45% {
+      clip: rect(42px, 9999px, 73px, 0);
+    }
+    50% {
+      clip: rect(33px, 9999px, 40px, 0);
+    }
+    55% {
+      clip: rect(19px, 9999px, 70px, 0);
+    }
+    60% {
+      clip: rect(82px, 9999px, 69px, 0);
+    }
+    65% {
+      clip: rect(8px, 9999px, 65px, 0);
+    }
+    70% {
+      clip: rect(32px, 9999px, 92px, 0);
+    }
+    75% {
+      clip: rect(83px, 9999px, 98px, 0);
+    }
+    80% {
+      clip: rect(34px, 9999px, 70px, 0);
+    }
+    85% {
+      clip: rect(62px, 9999px, 21px, 0);
+    }
+    90% {
+      clip: rect(41px, 9999px, 98px, 0);
+    }
+    95% {
+      clip: rect(95px, 9999px, 76px, 0);
+    }
+    100% {
+      clip: rect(65px, 9999px, 52px, 0);
+    }
+  }
+  
+  @keyframes noise-anim-2 {
+    0% {
+      clip: rect(18px, 9999px, 93px, 0);
+    }
+    5% {
+      clip: rect(94px, 9999px, 75px, 0);
+    }
+    10% {
+      clip: rect(65px, 9999px, 59px, 0);
+    }
+    15% {
+      clip: rect(10px, 9999px, 87px, 0);
+    }
+    20% {
+      clip: rect(41px, 9999px, 73px, 0);
+    }
+    25% {
+      clip: rect(7px, 9999px, 33px, 0);
+    }
+    30% {
+      clip: rect(35px, 9999px, 56px, 0);
+    }
+    35% {
+      clip: rect(9px, 9999px, 92px, 0);
+    }
+    40% {
+      clip: rect(4px, 9999px, 27px, 0);
+    }
+    45% {
+      clip: rect(88px, 9999px, 52px, 0);
+    }
+    50% {
+      clip: rect(21px, 9999px, 67px, 0);
+    }
+    55% {
+      clip: rect(65px, 9999px, 22px, 0);
+    }
+    60% {
+      clip: rect(68px, 9999px, 68px, 0);
+    }
+    65% {
+      clip: rect(31px, 9999px, 16px, 0);
+    }
+    70% {
+      clip: rect(71px, 9999px, 69px, 0);
+    }
+    75% {
+      clip: rect(2px, 9999px, 31px, 0);
+    }
+    80% {
+      clip: rect(27px, 9999px, 26px, 0);
+    }
+    85% {
+      clip: rect(45px, 9999px, 32px, 0);
+    }
+    90% {
+      clip: rect(70px, 9999px, 90px, 0);
+    }
+    95% {
+      clip: rect(75px, 9999px, 79px, 0);
+    }
+    100% {
+      clip: rect(41px, 9999px, 65px, 0);
+    }
+  }
+</style>

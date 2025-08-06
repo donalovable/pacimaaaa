@@ -1,0 +1,46 @@
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+  <h1 class="h2"><i class="fas fa-credit-card me-2"></i> Pagamento com Cartão</h1>
+  <div class="btn-toolbar mb-2 mb-md-0">
+    <a href="/pagamentos" class="btn btn-sm btn-secondary">
+      <i class="fas fa-arrow-left me-1"></i> Voltar
+    </a>
+  </div>
+</div>
+
+<div class="row">
+  <div class="col-md-8 mx-auto">
+    <div class="card shadow mb-4">
+      <div class="card-header py-3">
+        <h6 class="m-0 font-weight-bold text-primary">Link de Pagamento</h6>
+      </div>
+      <div class="card-body text-center">
+        <div class="alert alert-success mb-4">
+          <p class="mb-1"><strong>Pagamento registrado com sucesso!</strong></p>
+          <p class="mb-1"><strong>Valor:</strong> {{formatarMoeda pagamento.valor}}</p>
+          <p class="mb-1"><strong>Pescador:</strong> {{pescador.nome}}</p>
+          <p class="mb-0"><strong>Descrição:</strong> {{pagamento.descricao}}</p>
+        </div>
+        
+        <div class="mb-4">
+          <p>Clique no botão abaixo para acessar a página de pagamento:</p>
+          <a href="{{link_pagamento}}" target="_blank" class="btn btn-lg btn-primary mb-3">
+            <i class="fas fa-external-link-alt me-1"></i> Acessar Página de Pagamento
+          </a>
+        </div>
+        
+        <div class="alert alert-info">
+          <p class="mb-0">Um novo pagamento foi registrado no sistema. Você pode acompanhar o status na lista de pagamentos.</p>
+        </div>
+        
+        <div class="mt-4">
+          <a href="/pagamentos" class="btn btn-primary">
+            <i class="fas fa-list me-1"></i> Ver Pagamentos
+          </a>
+          <a href="/pagamentos/detalhes/{{pagamento.id}}" class="btn btn-info text-white">
+            <i class="fas fa-eye me-1"></i> Detalhes do Pagamento
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

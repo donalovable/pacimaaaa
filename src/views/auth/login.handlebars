@@ -1,0 +1,41 @@
+<div class="row justify-content-center mt-5">
+  <div class="col-md-6 col-lg-4">
+    <div class="card shadow">
+      <div class="card-body p-5">
+        <div class="text-center mb-4">
+          <i class="fas fa-fish fa-3x text-primary mb-3"></i>
+          <h2 class="fw-bold">Sindicato dos Pescadores</h2>
+          <p class="text-muted">Sistema Interno de Gestão</p>
+        </div>
+        
+        <form action="/login" method="POST">
+          <div class="mb-3">
+            <label for="email" class="form-label">E-mail</label>
+            <div class="input-group">
+              <span class="input-group-text"><i class="fas fa-envelope"></i></span>
+              <input type="email" class="form-control" id="email" name="email" placeholder="seu.email@exemplo.com" required autofocus>
+            </div>
+          </div>
+          
+          <div class="mb-4">
+            <label for="senha" class="form-label">Senha</label>
+            <div class="input-group">
+              <span class="input-group-text"><i class="fas fa-lock"></i></span>
+              <input type="password" class="form-control" id="senha" name="senha" placeholder="Sua senha" required>
+            </div>
+          </div>
+          
+          <div class="d-grid">
+            <button type="submit" class="btn btn-primary btn-lg">
+              <i class="fas fa-sign-in-alt me-2"></i> Entrar
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+    
+    <div class="text-center mt-4 text-muted">
+      <small>&copy; {{formatarData (now)}} - Sindicato dos Pescadores</small>
+    </div>
+  </div>
+</div>
